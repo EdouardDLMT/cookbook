@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAJINE · Cookbook interactif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c1410;
+    --cream:#f7f0e4;
+    --paper:#fdf9f0;
+    --terracotta:#c1440e;
+    --saffron:#e1a512;
+    --majorelle:#5457b8;
+    --olive:#6b7a3f;
+    --bordeaux:#7b2d26;
+    --line:rgba(28,20,16,.14);
+    --shadow:0 18px 50px -18px rgba(28,20,16,.35);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    font-weight:300;
+    min-height:100vh;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%231c1410' stroke-opacity='0.05'%3E%3Cpath d='M36 2L70 36L36 70L2 36Z'/%3E%3Cpath d='M36 12L60 36L36 60L12 36Z'/%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3C/g%3E%3C/svg%3E");
+    pointer-events:none;
+    z-index:0;
+  }
+  .wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:0 28px}
+
+  /* ---------- Header ---------- */
+  header{padding:64px 0 36px;text-align:center}
+  .eyebrow{
+    font-size:11px;letter-spacing:.42em;text-transform:uppercase;
+    color:var(--terracotta);font-weight:500;margin-bottom:18px;
+  }
+  h1{
+    font-family:'Cormorant Garamond',serif;
+    font-size:clamp(56px,9vw,110px);
+    font-weight:600;line-height:.95;letter-spacing:.04em;
+  }
+  h1 em{font-style:italic;color:var(--terracotta)}
+  .subtitle{
+    margin-top:20px;font-size:14px;letter-spacing:.12em;
+    color:rgba(28,20,16,.55);text-transform:uppercase;
+  }
+  .rule{
+    width:120px;height:1px;background:var(--ink);opacity:.3;
+    margin:30px auto 0;position:relative;
+  }
+  .rule::after{
+    content:"";position:absolute;left:50%;top:-4px;width:8px;height:8px;
+    background:var(--saffron);transform:translateX(-50%) rotate(45deg);
+  }
+
+  /* ---------- Prismes nav ---------- */
+  .prisms{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    padding:34px 0 10px;
+  }
+  .prism-btn{
+    appearance:none;border:1px solid var(--line);background:var(--paper);
+    color:var(--ink);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;
+    letter-spacing:.14em;text-transform:uppercase;
+    padding:13px 22px;border-radius:100px;cursor:pointer;
+    display:inline-flex;align-items:center;gap:9px;
+    transition:all .25s ease;
+  }
+  .prism-btn svg{width:15px;height:15px;flex:none}
+  .prism-btn:hover{border-color:var(--ink);transform:translateY(-2px)}
+  .prism-btn.active{
+    background:var(--ink);color:var(--cream);border-color:var(--ink);
+    box-shadow:var(--shadow);
+  }
+  .prism-btn.active svg{stroke:var(--saffron)}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    padding:26px 0 8px;
+  }
+  .search{
+    flex:1;min-width:220px;position:relative;
+  }
+  .search input{
+    width:100%;background:transparent;border:none;border-bottom:1px solid var(--line);
+    font-family:'Inter',sans-serif;font-size:15px;font-weight:300;color:var(--ink);
+    padding:10px 34px 10px 4px;outline:none;transition:border-color .2s;
+  }
+  .search input:focus{border-color:var(--terracotta)}
+  .search input::placeholder{color:rgba(28,20,16,.35);font-style:italic}
+  .search svg{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:16px;height:16px;opacity:.4}
+  .count{
+    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(28,20,16,.5);white-space:nowrap;
+  }
+  .count b{color:var(--terracotta);font-weight:600}
+
+  /* ---------- Views ---------- */
+  #view{padding:26px 0 90px;min-height:50vh}
+  .view-title{
+    font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;
+    margin-bottom:6px;
+  }
+  .view-hint{font-size:13px;color:rgba(28,20,16,.5);font-style:italic;margin-bottom:30px}
+
+  /* Grille cartes */
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px;
+  }
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:4px;
+    padding:24px 22px 20px;cursor:pointer;position:relative;overflow:hidden;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s;
+    display:flex;flex-direction:column;gap:12px;min-height:190px;
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,var(--terracotta));
+  }
+  .card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+  .card .meat{
+    font-size:10px;letter-spacing:.24em;text-transform:uppercase;font-weight:600;
+    color:var(--accent,var(--terracotta));
+  }
+  .card h3{
+    font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;line-height:1.15;
+  }
+  .card .meta{
+    margin-top:auto;display:flex;gap:16px;font-size:11px;letter-spacing:.08em;
+    color:rgba(28,20,16,.55);text-transform:uppercase;
+  }
+  .card .meta span{display:inline-flex;align-items:center;gap:5px}
+  .card .meta svg{width:12px;height:12px;opacity:.6}
+  .card .sweet-track{
+    height:3px;background:rgba(28,20,16,.08);border-radius:2px;overflow:hidden;margin-top:4px;
+  }
+  .card .sweet-fill{height:100%;background:linear-gradient(90deg,var(--olive),var(--saffron),var(--terracotta));border-radius:2px}
+
+  /* Sections par viande */
+  .meat-section{margin-bottom:44px}
+  .meat-head{
+    display:flex;align-items:baseline;gap:16px;margin-bottom:20px;
+    border-bottom:1px solid var(--line);padding-bottom:12px;
+  }
+  .meat-head h2{font-family:'Cormorant Garamond',serif;font-size:34px;font-weight:600}
+  .meat-head .n{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:rgba(28,20,16,.45)}
+  .meat-head .dot{width:12px;height:12px;border-radius:50%;background:var(--mc);align-self:center}
+
+  /* Spectre douceur */
+  .spectrum{position:relative;padding:70px 10px 30px}
+  .spectrum-axis{
+    position:relative;height:2px;background:linear-gradient(90deg,var(--olive),var(--saffron),var(--terracotta));
+    border-radius:2px;margin:0 30px;
+  }
+  .spectrum-axis::before,.spectrum-axis::after{
+    position:absolute;top:14px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:rgba(28,20,16,.55);
+  }
+  .spectrum-axis::before{content:"Salé · épicé";left:0}
+  .spectrum-axis::after{content:"Sucré · fondant";right:0}
+  .sweet-dot{
+    position:absolute;top:-9px;width:20px;height:20px;border-radius:50%;
+    background:var(--paper);border:2px solid var(--mc);cursor:pointer;
+    transform:translateX(-50%);transition:transform .2s,box-shadow .2s;
+  }
+  .sweet-dot:hover{transform:translateX(-50%) scale(1.35);box-shadow:var(--shadow);z-index:5}
+  .sweet-dot .tip{
+    position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+    background:var(--ink);color:var(--cream);font-size:11px;padding:6px 12px;border-radius:4px;
+    white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s;
+    font-family:'Inter',sans-serif;letter-spacing:.04em;
+  }
+  .sweet-dot:hover .tip{opacity:1}
+  .sweet-labels{position:relative;height:190px;margin:0 30px}
+  .sweet-item{
+    position:absolute;transform:translateX(-50%);width:150px;text-align:center;cursor:pointer;
+  }
+  .sweet-item .ball{
+    width:13px;height:13px;border-radius:50%;background:var(--mc);margin:0 auto 8px;
+    transition:transform .2s;
+  }
+  .sweet-item:hover .ball{transform:scale(1.5)}
+  .sweet-item .lbl{
+    font-size:11px;line-height:1.35;color:rgba(28,20,16,.75);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+
+  /* Frise temps */
+  .timeline{position:relative;padding:20px 0 10px}
+  .tl-axis{position:absolute;left:110px;top:0;bottom:0;width:1px;background:var(--line)}
+  .tl-row{display:flex;align-items:center;gap:20px;padding:9px 0;cursor:pointer;border-radius:4px;transition:background .2s}
+  .tl-row:hover{background:rgba(28,20,16,.04)}
+  .tl-time{
+    width:110px;flex:none;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;
+    color:rgba(28,20,16,.6);letter-spacing:.06em;padding-right:22px;position:relative;
+  }
+  .tl-time::after{
+    content:"";position:absolute;right:-5px;top:50%;transform:translateY(-50%);
+    width:9px;height:9px;border-radius:50%;background:var(--mc);border:2px solid var(--cream);
+  }
+  .tl-bar{
+    height:26px;border-radius:3px;background:var(--mc);opacity:.85;min-width:6px;
+    display:flex;align-items:center;padding:0 10px;
+  }
+  .tl-bar span{
+    font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-weight:400;letter-spacing:.03em;
+  }
+
+  /* Nuage ingrédients */
+  .cloud{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:30px 0}
+  .cloud-tag{
+    border:1px solid var(--line);background:var(--paper);border-radius:100px;
+    padding:10px 20px;font-size:13px;cursor:pointer;transition:all .2s;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .cloud-tag .n{font-size:10px;background:var(--ink);color:var(--cream);border-radius:100px;padding:2px 8px;font-weight:600}
+  .cloud-tag:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--ink)}
+  .cloud-tag.on{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+  .cloud-tag.on .n{background:var(--saffron);color:var(--ink)}
+
+  /* ---------- Modale ---------- */
+  .overlay{
+    position:fixed;inset:0;background:rgba(28,20,16,.55);backdrop-filter:blur(6px);
+    z-index:50;display:flex;align-items:flex-start;justify-content:center;
+    padding:40px 20px;opacity:0;pointer-events:none;transition:opacity .3s;overflow-y:auto;
+  }
+  .overlay.open{opacity:1;pointer-events:auto}
+  .modal{
+    background:var(--paper);max-width:720px;width:100%;border-radius:6px;
+    box-shadow:0 40px 120px -20px rgba(0,0,0,.5);position:relative;
+    transform:translateY(24px);transition:transform .35s cubic-bezier(.2,.8,.2,1);
+    border-top:4px solid var(--accent,var(--terracotta));
+  }
+  .overlay.open .modal{transform:translateY(0)}
+  .modal-inner{padding:44px 48px 48px}
+  .modal .meat{font-size:11px;letter-spacing:.26em;text-transform:uppercase;font-weight:600;color:var(--accent,var(--terracotta))}
+  .modal h2{font-family:'Cormorant Garamond',serif;font-size:38px;font-weight:600;line-height:1.08;margin:10px 0 18px}
+  .modal .facts{display:flex;gap:26px;flex-wrap:wrap;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:26px}
+  .modal .fact{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:rgba(28,20,16,.55)}
+  .modal .fact b{display:block;font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--ink);font-weight:600;letter-spacing:0;text-transform:none;margin-top:3px}
+  .modal h4{
+    font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--terracotta);
+    font-weight:600;margin:26px 0 12px;
+  }
+  .modal .ingredients{font-size:14.5px;line-height:1.9;color:rgba(28,20,16,.85)}
+  .modal .steps{font-size:14.5px;line-height:1.85;color:rgba(28,20,16,.85)}
+  .modal .steps p{margin-bottom:12px}
+  .modal .variant{
+    margin-top:22px;padding:16px 20px;background:rgba(225,165,18,.12);border-left:3px solid var(--saffron);
+    font-size:13.5px;line-height:1.7;border-radius:0 4px 4px 0;
+  }
+  .modal .variant b{font-family:'Cormorant Garamond',serif;font-size:17px;display:block;margin-bottom:4px}
+  .close{
+    position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:50%;
+    border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px;
+    color:var(--ink);transition:all .2s;line-height:1;
+  }
+  .close:hover{background:var(--ink);color:var(--cream);transform:rotate(90deg)}
+
+  footer{
+    text-align:center;padding:40px 0 50px;font-size:11px;letter-spacing:.22em;
+    text-transform:uppercase;color:rgba(28,20,16,.4);
+  }
+  .empty{text-align:center;padding:70px 0;font-family:'Cormorant Garamond',serif;font-size:26px;font-style:italic;color:rgba(28,20,16,.4)}
+
+  @media(max-width:640px){
+    .modal-inner{padding:34px 26px}
+    .modal h2{font-size:28px}
+    .tl-time{width:74px;font-size:10px;padding-right:16px}
+    .tl-axis{left:74px}
+    .sweet-item{width:110px}
+    .sweet-item .lbl{font-size:10px}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Le Maroc mijoté · 25 recettes</div>
+    <h1>Tajine<em>.</em></h1>
+    <div class="subtitle">Un cookbook à explorer par prisme</div>
+    <div class="rule"></div>
+  </header>
+
+  <nav class="prisms" id="prisms">
+    <button class="prism-btn active" data-prism="all">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Toutes
+    </button>
+    <button class="prism-btn" data-prism="meat">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3c4 4 7 7.5 7 11a7 7 0 1 1-14 0c0-3.5 3-7 7-11z"/></svg>
+      Viande
+    </button>
+    <button class="prism-btn" data-prism="sweet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12h18M3 12l4-4M3 12l4 4M21 12l-4-4M21 12l-4 4"/></svg>
+      Douceur
+    </button>
+    <button class="prism-btn" data-prism="time">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      Temps
+    </button>
+    <button class="prism-btn" data-prism="ingredient">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21c-4 0-7-3-7-7 0-5 7-11 7-11s7 6 7 11c0 4-3 7-7 7z"/><circle cx="12" cy="13" r="2.5"/></svg>
+      Ingrédient
+    </button>
+  </nav>
+
+  <div class="toolbar">
+    <div class="search">
+      <input type="text" id="search" placeholder="Chercher une recette, un ingrédient…" autocomplete="off">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    </div>
+    <div class="count" id="count"></div>
+  </div>
+
+  <main id="view"></main>
+</div>
+
+<footer>TAJINE · carte blanche · volaille · agneau · veau · bœuf</footer>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal">
+    <button class="close" id="closeBtn" aria-label="Fermer">×</button>
+    <div class="modal-inner" id="modalInner"></div>
+  </div>
+</div>
+
+<script>
+const MEATS = {
+  poulet:   { label:"Volaille",  color:"#e1a512" },
+  agneau:   { label:"Agneau",    color:"#c1440e" },
+  veau:     { label:"Veau",      color:"#5457b8" },
+  boeuf:    { label:"Bœuf",      color:"#7b2d26" }
+};
+
+const RECIPES = [
+  { id:1, title:"Poulet aux légumes et à la menthe", meat:"poulet", prep:25, cook:120, servings:"4 (6)", sweet:15,
+    tags:["légumes","menthe","aubergine","courgettes","petits pois","fenouil","raisins secs","amandes","curcuma","ail","cumin"],
+    ingredients:"1 poule fermier de 1,1 kg (1,6 kg) coupé en morceaux · ½ (1) aubergine en morceaux · 150 g (200 g) de petits pois surgelés · 200 g (300 g) de tomates en conserve · 70 g (100 g) de courgettes en quartiers · 8 (12) oignons · 100 g (150 g) de fenouil en morceaux · 2 poignées de raisins secs · 20 cl (25 cl) d'eau · 3 c. à soupe d'huile d'arachide · 50 g (70 g) d'amandes effilées · 1 (2) c. à café de cumin en poudre · 1 (2) gousses d'ail · 1 c. à café de curcuma en poudre · sel · poivre",
+    steps:["Saler, poivrer et poudrer les morceaux de poulet de ras el-hanout. Les faire dorer dans une poêle avec les oignons et 2 (3) c. à soupe d'huile.","Pendant ce temps, faire revenir l'aubergine à feu vif avec 2 c. à soupe d'huile. Faire colorer les amandes à sec dans une poêle anti-adhésive.","Mettre dans le tajine le poulet, les aubergines et les amandes. Ajouter les petits pois surgelés, les courgettes, les tomates, les oignons et le fenouil. Saler, poivrer et mélanger.","Brancher l'appareil et cuire à couvert 2 heures. Parsemer de menthe ciselée avant de servir."] },
+  { id:2, title:"Poulet aux tomates", meat:"poulet", prep:20, cook:120, servings:"4 (6)", sweet:10,
+    tags:["tomates","oignons","ail","gingembre","curcuma","persil"],
+    ingredients:"4 (6) cuisses de poulet fermier · 700 g (1 kg) de tomates · ½ (1) oignon émincé · 2 (3) gousses d'ail haché · ½ (1) c. à café de gingembre · ½ (1) c. à café de curcuma · 2 (3) c. à soupe d'huile d'olive · sel · poivre",
+    steps:["Mettre l'huile dans une poêle et faire dorer les cuisses de poulet. Les réserver dans le tajine.","Faire revenir les oignons avec les tomates et laisser réduire un peu, puis verser dans le tajine.","Faire revenir l'ail et le gingembre, ajouter le curcuma. Saler, poivrer et mélanger.","Brancher l'appareil et cuire à couvert 2 heures. Décorer de persil ciselé avant de servir."] },
+  { id:3, title:"Poulet à la coriandre", meat:"poulet", prep:30, cook:135, servings:"4 (6)", sweet:30,
+    tags:["coriandre","raisins secs","safran","carottes","ail","cumin","bouillon de volaille"],
+    ingredients:"1 poule fermier de 1,1 kg (1,6 kg) coupé en morceaux · ½ (1) gousse d'ail · 1 bouquet de coriandre · 70 g (100 g) de raisins secs · ½ (1) dosette de safran · 20 cl (25 cl) de bouillon de volaille · 1 c. à café de cumin en poudre · sel · poivre",
+    steps:["Faire chauffer la moitié de la margarine dans une sauteuse. Faire dorer les morceaux de poulet salés et poivrés, puis les verser dans le tajine.","Ajouter les carottes, l'ail et la coriandre. Saler et poivrer. Mouiller avec le bouillon de volaille et ajouter les raisins secs et le safran.","Brancher l'appareil et cuire à couvert 2 h 15. Servir."] },
+  { id:4, title:"Poulet à la cannelle", meat:"poulet", prep:30, cook:120, servings:"4 (6)", sweet:65,
+    tags:["cannelle","raisins secs","miel","oignons","beurre"],
+    ingredients:"½ (1) poule fermier (ou blancs) · 350 g (500 g) de raisins secs · 150 g (200 g) de beurre · ½ (1) oignon émincé · 1 c. à soupe de miel · 1 c. à café de cannelle · sel · poivre",
+    steps:["Mettre la margarine dans une poêle et faire dorer les morceaux de poulet. Réserver dans le tajine.","Faire revenir l'oignon. Ajouter le miel et mélanger. Verser dans le tajine, puis saler et poivrer légèrement.","Saupoudrer de cannelle dans 1 verre d'eau et verser sur la viande. Ajouter les raisins secs et mélanger.","Brancher et cuire à couvert 2 heures. Servir."] },
+  { id:5, title:"Poulet aux mirabelles", meat:"poulet", prep:30, cook:120, servings:"4 (6)", sweet:85,
+    tags:["mirabelles","raisins secs","miel","cannelle","cumin","coriandre","oignons","beurre"],
+    ingredients:"1 poulet de 1 kg (1,5 kg) coupé en morceaux · 300 g (400 g) de mirabelles dénoyautées · 70 g (100 g) de raisins secs · 1 (2) oignons émincés · 2 (3) c. à soupe de miel liquide · 1 c. à café de cannelle · ½ (1) c. à café de cumin · coriandre · 1 (2) c. à soupe d'huile · 20 g (30 g) de beurre · sel · poivre",
+    steps:["Mettre l'huile et le beurre dans une poêle. Faire dorer les morceaux de poulet puis les verser dans le tajine. Mettre à la place les oignons et les faire suer. Ajouter les mirabelles et le miel. Mélanger.","Verser la préparation au miel sur le poulet. Saupoudrer de cannelle et de cumin. Saler et poivrer.","Ajouter les raisins secs, 3 (4) c. à soupe d'eau et mélanger. Brancher l'appareil et cuire à couvert 2 h.","Parsemer de coriandre ciselée au moment de servir."] },
+  { id:6, title:"Poulet aux dattes", meat:"poulet", prep:20, cook:120, servings:"4 (6)", sweet:60,
+    tags:["dattes","sésame","tomates","courgettes","oignons","bouillon de volaille"],
+    ingredients:"700 g (1 kg) de filet de poulet coupé en cubes · 16 (24) dattes dénoyautées · 3 (4) tomates · 1 (2) petites courgettes · 1 (2) oignons émincés · 1 verre de bouillon de volaille · 1 (2) c. à soupe de graines de sésame légèrement grillées · ½ c. à soupe d'huile · sel · poivre",
+    steps:["Découper les tomates et les courgettes en dés.","Mettre l'huile dans une poêle et faire dorer les morceaux de poulet. Ajouter les oignons, les tomates et les courgettes. Mélanger.","Verser dans le tajine. Ajouter le bouillon de volaille puis saler, poivrer et mélanger. Brancher l'appareil et cuire à couvert 1 h 40.","Ajouter les dattes et continuer la cuisson 20 min. Parsemer les graines de sésame au moment de servir."] },
+  { id:7, title:"Poulet aux abricots secs", meat:"poulet", prep:20, cook:120, servings:"4 (6)", sweet:75,
+    tags:["abricots secs","cannelle","4 épices","gingembre","coriandre","ail","oignons"],
+    ingredients:"1 poulet de 1 kg (1,5 kg) coupé en morceaux · 350 g (500 g) d'abricots secs · 1 (2) oignons · 1 (2) gousses d'ail haché · 1 c. à café de cannelle · 4 épices · ½ c. à café de gingembre · 1 c. à soupe de coriandre ciselée · ½ (1) c. à soupe d'huile d'olive · sel · poivre",
+    steps:["Mettre l'huile dans une poêle. Faire dorer les oignons et l'ail. Ajouter le mélange des 4 épices, le gingembre et les morceaux de poulet. Mélanger.","Verser dans le tajine. Ajouter 1 verre d'eau puis saler, poivrer et mélanger. Brancher l'appareil et cuire à couvert 1 h 25.","Ajouter les abricots secs et continuer la cuisson 30 min à couvert.","Parsemer de coriandre ciselée et cuire encore 5 min à découvert. Servir."] },
+  { id:8, title:"Pintade aux abricots secs", meat:"poulet", prep:40, cook:120, servings:"4 (6)", sweet:70,
+    tags:["abricots secs","cannelle","gingembre","citron","persil","oignons","bouillon de volaille"],
+    ingredients:"1,2 kg (1,8 kg) de pintade coupée en morceaux · 100 g (150 g) d'abricots secs · 3 (4) c. à soupe d'huile d'arachide · 1 (2) oignons émincés · 1 c. à café de cannelle en poudre · 1 c. à café de gingembre en poudre · ½ (1) citron émincé finement · ½ botte de persil ciselé · 15 cl (20 cl) de bouillon de volaille · sel · poivre",
+    steps:["Faire tremper les abricots secs 30 min dans de l'eau tiède.","Mettre l'huile dans une poêle et faire dorer les morceaux de pintade avec les oignons.","Mettre la viande dans le tajine. Ajouter la cannelle, le gingembre, les abricots bien égouttés, le citron, le persil et le bouillon de volaille. Saler, poivrer et mélanger.","Brancher l'appareil et cuire à couvert 2 heures. Servir."] },
+
+  { id:9, title:"Agneau aux amandes et olives", meat:"agneau", prep:30, cook:180, servings:"4 (6)", sweet:55,
+    tags:["amandes","olives vertes","miel","safran","cumin","gingembre","coriandre","oignons","bouillon"],
+    ingredients:"1 kg (1,5 kg) de selle d'agneau désossée et coupée en cubes · 70 g (100 g) d'amandes mondées · 70 g (100 g) d'olives vertes dénoyautées · 3 (4) gros oignons émincés · 1 tablette de bouillon · 1 (2) c. à soupe de miel liquide · ½ (1) dose de safran · 1 pincée de grains de cumin · 1 pincée de gingembre en poudre · 1 petit bouquet de coriandre fraîche · 3 (4) c. à soupe d'huile d'olive · sel · poivre",
+    steps:["Mettre 2 c. à soupe d'huile dans une poêle et faire revenir les oignons. Une fois dorés, les verser dans le tajine.","Mettre 2 c. à soupe d'huile dans la poêle et faire revenir les morceaux de viande.","Préparer ¼ litre de bouillon avec la tablette et de l'eau chaude, puis verser dans le tajine. Ajouter le miel, le safran, le cumin et le gingembre. Saler, poivrer et mélanger. Ajouter la viande réservée et mélanger de nouveau. Brancher l'appareil et cuire à couvert 2 heures.","Pendant ce temps, faire dorer les amandes sans matière grasse dans une poêle anti-adhésive. Réserver.","Après les 2 heures de cuisson, ajouter les amandes dans le tajine et continuer la cuisson à couvert 50 min.","Ajouter les olives et continuer la cuisson 10 min. Décorer de coriandre ciselée avant de servir."] },
+  { id:10, title:"Mrouzia", meat:"agneau", prep:20, cook:180, servings:"4 (6)", sweet:90,
+    tags:["raisins secs","amandes","miel","safran","ras el-hanout","beurre salé","oignons"],
+    ingredients:"1 kg (1,5 kg) d'épaule d'agneau coupée en cubes · 200 g (300 g) de raisins secs · 100 g (150 g) d'amandes mondées · 2 (3) oignons hachés · 1 pincée de safran · 1 c. à soupe de ras el-hanout (épices pour couscous) · 2 (3) c. à soupe de beurre salé · 1 c. à soupe de miel liquide · sel · poivre",
+    steps:["Mélanger 1 verre d'eau avec le sel, le poivre, le safran et le ras el-hanout.","Mettre dans le tajine les morceaux de viande, les oignons et les amandes. Verser la préparation, le beurre salé et le miel liquide.","Ajouter les raisins secs et le miel puis continuer la cuisson 20 min environ (il ne doit presque plus rester de sauce). Servir."] ,
+    variant:{ title:"Le mrouzia, roi des tajines", text:"Cuisson très longue et sauce presque réduite : c'est le tajine sucré-salé par excellence, à servir avec le couscous." } },
+  { id:11, title:"Agneau aux raisins", meat:"agneau", prep:15, cook:180, servings:"4 (6)", sweet:70,
+    tags:["raisins secs","miel","safran","cannelle","gingembre","ras el-hanout","oignons","beurre","poivre"],
+    ingredients:"1 kg (1,5 kg) d'épaule d'agneau coupée en cubes · 170 g (250 g) de raisins secs · 1 c. à soupe de ras el-hanout · 1 c. à café de gingembre · 1 c. à café de cannelle · ½ (1) dose de safran · 2 (3) oignons hachés fins · 1 c. à soupe de miel liquide · 40 g (60 g) de beurre · 1 c. à café de poivre moulu",
+    steps:["Beurrer le tajine.","Mettre toutes les épices dans le tajine, ajouter les morceaux de viande et les oignons. Bien mélanger.","Verser 1 verre d'eau puis saler, poivrer et mélanger. Brancher l'appareil et cuire à couvert 2 h 30.","Ajouter les raisins secs et le miel puis continuer la cuisson 30 min avant de servir."] },
+  { id:12, title:"Agneau aux olives et épices douces", meat:"agneau", prep:25, cook:150, servings:"4 (6)", sweet:35,
+    tags:["olives noires","cannelle","gingembre","tomates","pommes de terre","citron","coriandre","ail","oignons"],
+    ingredients:"1 kg (1,5 kg) d'épaule d'agneau coupée en cubes · 70 g (100 g) d'olives noires · 1 bâton de cannelle · 1 (2) c. à café de gingembre en poudre · 1 (2) oignons coupés en quartiers · 1 (2) gousses d'ail pelées · 3 (4) tomates · 500 g (800 g) de pommes de terre à chair ferme coupées en rondelles · ½ (1) citron émincé · 1 c. à soupe de coriandre ciselée · 2 (3) c. à soupe d'huile d'olive · sel · poivre",
+    steps:["Mettre l'huile dans une poêle. Faire dorer l'agneau et les oignons.","Verser dans le tajine. Ajouter les olives, l'ail, les épices et 1 verre d'eau. Saler, poivrer et mélanger. Brancher l'appareil et cuire à couvert 1 h 15.","Ébouillanter les tomates, les peler, les épépiner puis les couper en gros morceaux.","Ajouter dans le tajine les tomates, les pommes de terre, le citron, la coriandre et 1 verre d'eau. Continuer la cuisson 1 h 15 à couvert. Servir."] },
+  { id:13, title:"Agneau aux abricots et amandes", meat:"agneau", prep:10, cook:180, servings:"4 (6)", sweet:80,
+    tags:["abricots secs","amandes","cannelle","gingembre","safran","persil","oignons","poivre blanc"],
+    ingredients:"1 kg (1,5 kg) d'épaule d'agneau coupée en morceaux · 14 (20) abricots secs · 70 g (100 g) d'amandes mondées · 1 (2) oignons émincés · 1 bâton de cannelle · 1 c. à café de cannelle en poudre · 1 c. à café de gingembre en poudre · 1 (2) pincées de safran · 1 bouquet de persil plat · 3 (5) c. à soupe d'huile d'arachide · sel · ½ c. à café de poivre blanc moulu",
+    steps:["Mettre 2 (4) c. à soupe d'huile dans une poêle et faire dorer les morceaux de viande avec l'oignon.","Verser dans le tajine. Ajouter le bâton et la poudre de cannelle, le gingembre, le persil et la viande. Ajouter le safran dilué dans 1 verre d'eau chaude. Saler et mélanger. Laisser mijoter à couvert 3 heures.","Pendant ce temps, faire gonfler les abricots secs 30 min dans un bol d'eau tiède, puis les ajouter égouttés.","Avec le reste d'huile, dorer à la poêle les amandes et les parsemer sur le tajine avant de servir."] },
+  { id:14, title:"Agneau aux pruneaux", meat:"agneau", prep:20, cook:210, servings:"4 (6)", sweet:85,
+    tags:["pruneaux","sucre","cannelle","safran","cumin","ail","oignons","sésame"],
+    ingredients:"1 kg (1,5 kg) d'épaule d'agneau coupée en gros cubes · 300 g (400 g) de pruneaux dénoyautés · 2 (3) oignons émincés · 2 (3) gousses d'ail haché · ½ (1) c. à café de cumin · 1 pincée de safran · 1 c. à soupe de cannelle · 30 g (50 g) de sucre en poudre · 3 (4) c. à soupe d'huile · sel · poivre",
+    steps:["Mettre l'huile dans une poêle et faire dorer les morceaux de viande avec les oignons et l'ail. Ajouter le cumin, le safran et mélanger.","Verser dans le tajine. Ajouter les pruneaux et saupoudrer de cannelle et de sucre. Verser 1 verre d'eau. Saler et poivrer.","Brancher l'appareil et cuire à couvert 3 h 30. Servir."],
+    variant:{ title:"Variante · aux pruneaux et amandes", text:"Ajouter 100 g (150 g) d'amandes mondées en même temps que les pruneaux. Avant de servir, parsemer de 30 g (50 g) de graines de sésame légèrement grillées." } },
+  { id:15, title:"Agneau aux dattes et au miel", meat:"agneau", prep:25, cook:180, servings:"4 (6)", sweet:88,
+    tags:["dattes","miel","fleur d'oranger","safran","gingembre","cannelle","oignons"],
+    ingredients:"1 kg (1,5 kg) d'épaule d'agneau coupée en cubes · 12 (18) dattes dénoyautées · 3 (4) c. à soupe de miel liquide · 2 (3) oignons hachés · 1 pincée de gingembre · 1 pincée de cannelle · ½ c. à café de safran · 1 c. à soupe de fleur d'oranger · 3 (4) c. à soupe d'huile d'olive · sel · poivre",
+    steps:["Mettre l'huile dans une poêle et faire dorer les morceaux de viande. Ajouter les oignons et les laisser suer.","Verser dans le tajine. Ajouter le miel, les épices et la fleur d'oranger. Saler, poivrer puis verser 1 verre d'eau et mélanger.","Brancher l'appareil et cuire à couvert 2 h 35.","Ajouter les dattes et continuer la cuisson 25 min avant de servir."] },
+  { id:16, title:"Agneau aux poires", meat:"agneau", prep:25, cook:150, servings:"4 (6)", sweet:60,
+    tags:["poires","amandes","ras el-hanout","safran","persil","margarine","oignons"],
+    ingredients:"5 (8) beaux d'agneau · 4 (6) poires · 1 c. à soupe de ras el-hanout · 35 g (50 g) de margarine · ½ (1) oignon émincé · 35 g (50 g) d'amandes effilées · ½ botte de persil · ½ (1) dose de safran · 2 c. à soupe d'huile d'arachide · sel · poivre",
+    steps:["Eplucher les poires, en couper 5 en quartiers et mixer la dernière.","Saupoudrer l'agneau de ras el-hanout.","Mettre l'huile dans une poêle et faire dorer l'agneau 2 min de chaque côté. Jeter l'huile et retirer la viande.","Faire fondre la margarine dans la poêle, ajouter l'oignon et laisser dorer 3 min. Ajouter les quartiers de poire et laisser cuire à couvert 10 min.","Ajouter l'agneau au milieu des quartiers de poire. Parsemer de persil ciselé et de safran. Saler, poivrer et poursuivre la cuisson 3 min.","Pendant ce temps, faire dorer les amandes effilées sans matière grasse dans une poêle anti-adhésive. Réserver.","Verser l'agneau et les quartiers de poire dans le tajine. Déglacer la poêle avec la purée de poire et 10 cl d'eau, verser le jus dans le tajine.","Brancher l'appareil et cuire à couvert 2 h 30. Décorer avec les amandes avant de servir."] },
+
+  { id:17, title:"Veau aux pois chiches", meat:"veau", prep:20, cook:180, servings:"4 (6)", sweet:10,
+    tags:["pois chiches","tomate","coriandre","cumin","safran","oignons"],
+    ingredients:"800 g (1,2 kg) de veau (échine ou autre morceau tendre) · 1 boîte 4/4 de pois chiches secs · 2 (3) oignons émincés · 1 tomate pelée · 1 (2) c. à soupe de coriandre hachée · ½ (1) c. à café de cumin · ½ (1) c. à café de safran · 2 (3) c. à soupe d'huile d'olive · sel · poivre",
+    steps:["Les pois chiches secs doivent être trempés dans de l'eau salée depuis la veille.","Couper la viande en morceaux. Mettre l'huile dans une poêle et faire blondir les oignons. Ajouter les morceaux de viande et faire dorer.","Mettre la viande dans le tajine. Ajouter la tomate, la coriandre, le cumin et le safran. Saler, poivrer et mélanger. Verser 1 verre d'eau.","Ajouter les pois chiches et mélanger. Brancher l'appareil et cuire à couvert 3 heures. Servir."] },
+  { id:18, title:"Veau au citron frais", meat:"veau", prep:15, cook:180, servings:"4 (6)", sweet:20,
+    tags:["citron","cumin","laurier","ail","bouillon de légumes","margarine"],
+    ingredients:"2 (3) côtes de veau désossées et coupées en deux · 500 g (800 g) d'épaule d'agneau coupée en morceaux · 2 (4) citrons · ½ (1) c. à café de cumin · 2 (3) gousses d'ail haché · 10 cl (15 cl) de bouillon de légumes · 70 g (100 g) de margarine · sel · poivre",
+    steps:["Mettre la margarine dans une poêle et faire dorer les morceaux de viande. Verser dans le tajine.","Ajouter le jus d'1 citron, le cumin, le laurier, l'ail et le bouillon de légumes. Saler, poivrer et mélanger. Brancher l'appareil et cuire à couvert 1 h 30.","Ajouter le citron coupé en rondelles puis continuer la cuisson 1 h 30. Servir."] },
+  { id:19, title:"Veau aux oignons, miel et safran", meat:"veau", prep:20, cook:180, servings:"4 (6)", sweet:75,
+    tags:["oignons","miel","safran","sucre","cannelle","gingembre","citron"],
+    ingredients:"1 kg (1,5 kg) de veau à braiser · 700 g (1 kg) d'oignons · 2 (3) c. à soupe de miel liquide · 1 (2) dosettes de safran · ½ (1) c. à café de gingembre en poudre · ½ (1) c. à café de cannelle en poudre · 1 (2) c. à soupe de sucre en poudre · ½ citron · 2 (3) c. à soupe d'huile · sel · poivre",
+    steps:["Mettre la moitié de l'huile dans une poêle. Faire revenir la viande à feu doux, sans la laisser dorer, puis verser dans le tajine.","Saupoudrer la viande avec le gingembre. Saler, poivrer et mélanger. Ajouter 15 cl (20 cl) d'eau tiède. Brancher l'appareil et cuire à couvert 2 h 25.","Dans une poêle, faire blondir les oignons avec le reste d'huile. Ajouter la cannelle, le safran, le sucre en poudre et le miel. Laisser caraméliser légèrement et verser dans le tajine.","Ajouter le jus du ½ citron et continuer la cuisson 35 min à couvert.","Cuire encore 10 min sans le couvercle, pour réduire la sauce. Servir."] },
+  { id:20, title:"Veau aux pruneaux", meat:"veau", prep:20, cook:180, servings:"4 (6)", sweet:80,
+    tags:["pruneaux","miel","sucre","cannelle","cumin","curcuma","thym","oignons"],
+    ingredients:"800 g (1,2 kg) de jarret ou d'épaule de veau coupé en cubes · 8 (12) pruneaux · 2 (3) oignons émincés · 1 c. à café de cumin · 1 c. à café de cannelle en poudre · 2 (3) branches de thym · 1 c. à café de sucre en poudre · 1 c. à soupe de miel liquide · 3 (4) c. à soupe d'huile d'olive · sel · poivre",
+    steps:["Faire revenir les oignons dans une poêle puis les mettre dans le tajine.","Mettre 2 c. à soupe d'huile dans la poêle et faire revenir la viande. Verser dans le tajine.","Ajouter le thym, le curcuma, la cannelle et le sucre. Saler, poivrer et mélanger. Ajouter 1 verre d'eau. Brancher l'appareil et cuire à couvert 2 h 30.","Ajouter le miel et les pruneaux. Bien mélanger et continuer la cuisson 30 min. Servir."] },
+  { id:21, title:"Veau aux pommes de terre", meat:"veau", prep:30, cook:195, servings:"4 (6)", sweet:15,
+    tags:["pommes de terre","tomates","gingembre","piment doux","curcuma","safran","cumin","citron","persil","ail","oignons"],
+    ingredients:"800 g (1,2 kg) de jarret ou d'épaule de veau · 700 g (1 kg) de pommes de terre · 2 (3) tomates · 2 (3) oignons · 1 (2) gousses d'ail haché · ½ c. à café de gingembre · ½ c. à café de piment doux · ½ c. à café de curcuma · ½ c. à café de safran · ½ c. à café de cumin · 1 jus de citron · persil haché · 3 (4) c. à soupe d'huile d'olive · sel · poivre",
+    steps:["Couper la viande en cubes de 3 cm de côté. Eplucher et couper les tomates en tranches.","Mettre dans le tajine la viande avec l'oignon, l'ail, les tomates, les épices, l'huile et du sel. Verser 1 verre d'eau et mélanger. Brancher l'appareil et cuire à couvert 2 h 15.","Ajouter les pommes de terre émincées et continuer la cuisson 1 heure.","Avant de servir, ajouter le jus de citron et le persil haché."] },
+  { id:22, title:"Veau aux petits pois", meat:"veau", prep:30, cook:180, servings:"4 (6)", sweet:20,
+    tags:["petits pois","farine","oignons","ail","gingembre","curcuma","safran","vin blanc","olives noires"],
+    ingredients:"800 g (1,2 kg) de jarret ou d'épaule de veau · 400 g (600 g) de petits pois surgelés · 30 g (50 g) de farine · ½ (1) oignon émincé · 1 (2) gousses d'ail haché · 1 c. à café de gingembre · ½ c. à café de curcuma · ½ c. à café de safran · 70 ml (100 ml) de vin blanc · 8 (12) olives noires confites · 2 (3) c. à soupe d'huile · sel · poivre",
+    steps:["Plonger les petits pois 1 min dans l'eau bouillante puis les égoutter.","Couper la viande en cubes de 3 cm de côté et les rouler dans la farine. Mettre l'huile dans une poêle et faire dorer les morceaux de veau.","Mettre la viande dans le tajine. Ajouter les oignons, l'ail, le gingembre et le safran. Saler et poivrer. Verser le vin blanc et ½ verre d'eau puis mélanger. Brancher l'appareil et cuire à couvert 2 h 45.","Ajouter les petits pois et continuer la cuisson 15 min. Décorer avec les olives avant de servir."],
+    variant:{ title:"Variantes", text:"Aux haricots verts : remplacer les petits pois par 400 g (600 g) de haricots verts surgelés, cuits 5 min à l'eau bouillante et rafraîchis ; continuer la cuisson 25 min. Au céleri branche : remplacer par 1 botte 4/4 de céleri égoutté ; continuer la cuisson 20 min." } },
+
+  { id:23, title:"Bœuf à la cuillère", meat:"boeuf", prep:30, cook:330, servings:"4 (6)", sweet:25,
+    tags:["paleron","madère","concentré de tomate","bouquet garni","oignons","ail"],
+    ingredients:"800 g (1,2 kg) de paleron de bœuf (en un seul morceau) · 2 (3) oignons émincés · 2 (3) gousses d'ail haché · 70 ml (100 ml) de madère · 2 (3) c. à soupe de concentré de tomate · 1 bouquet garni · 1 (2) c. à soupe d'huile · sel · poivre",
+    steps:["Mettre l'huile dans une poêle. Colorer la viande sur toutes ses faces et ajouter les oignons et l'ail. Laisser dorer puis mettre dans le tajine.","Ajouter dans le tajine le madère, le bouillon de bœuf et le concentré de tomate. Saler, poivrer, ajouter le bouquet garni et mélanger.","Brancher l'appareil et cuire à couvert 5 h 30 (retourner la viande à mi-cuisson).","Retirer le bouquet garni et servir à la cuillère."] },
+  { id:24, title:"Boulettes de bœuf", meat:"boeuf", prep:30, cook:120, servings:"4 (6)", sweet:20,
+    tags:["bœuf haché","tomates","œufs","farine","ail","oignons","cumin","cannelle","piment","coriandre"],
+    ingredients:"700 g (1 kg) de viande de bœuf hachée · 1 boîte 4/4 de tomates pelées · 2 (3) œufs · 1 c. à soupe de farine · 1 (2) gousses d'ail haché · 1 (2) oignons émincés · ½ (1) c. à café de cumin · ½ (1) c. à café de cannelle · 1 pincée de piment · 1 (2) c. à soupe de coriandre ciselée · 3 (4) c. à soupe d'huile · sel · poivre",
+    steps:["Mélanger la viande avec les œufs, l'ail, le cumin et la cannelle. Saler, poivrer et mélanger. Former des boulettes de 4 cm de diamètre et les rouler dans la farine.","Mettre 2 c. à soupe d'huile dans une poêle et faire dorer les boulettes.","Mettre dans le tajine les oignons, les tomates, le piment, la coriandre et les boulettes. Saler et poivrer. Arroser avec 1 (2) c. à soupe d'huile et mélanger.","Brancher l'appareil et cuire à couvert 2 heures. Servir."],
+    variant:{ title:"Variante · boulettes et pois chiches", text:"Ajouter dans le tajine 1 boîte de pois chiches égouttés en même temps que les boulettes. Remplacer la coriandre par 4 feuilles de menthe ciselées, parsemées sur le tajine avant de servir." } },
+  { id:25, title:"Marqa aux artichauts", meat:"boeuf", prep:30, cook:210, servings:"4 (6)", sweet:15,
+    tags:["artichauts","fèves","bœuf à braiser","gingembre","paprika","oignons","ail"],
+    ingredients:"700 g (1 kg) de bœuf à braiser coupé en morceaux · 200 g (300 g) de fonds d'artichauts surgelés · 200 g (300 g) de fèves · 1 (2) oignons · 1 (2) gousses d'ail haché · ½ c. à café de gingembre · ½ c. à café de paprika · 3 (4) c. à soupe d'huile d'olive · sel · poivre",
+    steps:["Cuire les fonds d'artichauts et les fèves 5 min à la vapeur.","Mettre l'huile dans une poêle et faire dorer les morceaux de viande, les oignons et l'ail. Mettre dans le tajine. Ajouter le gingembre, le paprika, du sel et du poivre. Verser 1,5 (2) verres d'eau puis mélanger.","Brancher l'appareil et cuire à couvert 2 h 45.","Ajouter les fonds d'artichauts coupés en morceaux et les fèves. Continuer la cuisson 45 min avant de servir."] }
+];
+
+/* ---------- État ---------- */
+let state = { prism:"all", query:"", tag:null };
+
+const $ = s => document.querySelector(s);
+const view = $("#view");
+const overlay = $("#overlay");
+const modalInner = $("#modalInner");
+const modal = $("#modal");
+
+const clock = m => m>=60 ? `${Math.floor(m/60)} h${m%60?" "+String(m%60).padStart(2,"0"):""}` : `${m} min`;
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+function matches(r){
+  if(state.tag && !r.tags.includes(state.tag)) return false;
+  if(!state.query) return true;
+  const q = state.query.toLowerCase();
+  return (r.title+" "+r.tags.join(" ")+" "+MEATS[r.meat].label).toLowerCase().includes(q);
+}
+const filtered = () => RECIPES.filter(matches);
+
+function updateCount(){
+  $("#count").innerHTML = `<b>${filtered().length}</b> recette${filtered().length>1?"s":""}`;
+}
+
+/* ---------- Cartes ---------- */
+function cardHTML(r){
+  const c = MEATS[r.meat].color;
+  return `<article class="card" data-id="${r.id}" style="--accent:${c}">
+    <span class="meat">${MEATS[r.meat].label}</span>
+    <h3>${esc(r.title)}</h3>
+    <div class="sweet-track"><div class="sweet-fill" style="width:${r.sweet}%"></div></div>
+    <div class="meta">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2v8M10 2v8M8 2v20M6 10h4"/></svg>${r.prep} min</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>${clock(r.cook)}</span>
+      <span>${r.servings} pers.</span>
+    </div>
+  </article>`;
+}
+
+function gridHTML(list){
+  if(!list.length) return `<div class="empty">Aucune recette ne correspond à cette exploration.</div>`;
+  return `<div class="grid">${list.map(cardHTML).join("")}</div>`;
+}
+
+/* ---------- Vues par prisme ---------- */
+function viewAll(list){
+  return `<h2 class="view-title">Toutes les recettes</h2>
+  <p class="view-hint">Choisissez un prisme pour explorer autrement ce carnet de tajines.</p>
+  ${gridHTML(list)}`;
+}
+
+function viewMeat(list){
+  const groups = Object.keys(MEATS).map(m => ({ m, items:list.filter(r=>r.meat===m) })).filter(g=>g.items.length);
+  if(!groups.length) return `<div class="empty">Aucune recette ne correspond.</div>`;
+  return `<h2 class="view-title">Prisme · Viande</h2>
+  <p class="view-hint">Quatre familles de viandes, quatre caractères.</p>` +
+  groups.map(g=>`<section class="meat-section">
+    <div class="meat-head" style="--mc:${MEATS[g.m].color}">
+      <span class="dot"></span><h2>${MEATS[g.m].label}</h2><span class="n">${g.items.length} recette${g.items.length>1?"s":""}</span>
+    </div>
+    ${gridHTML(g.items)}
+  </section>`).join("");
+}
+
+function viewSweet(list){
+  if(!list.length) return `<div class="empty">Aucune recette ne correspond.</div>`;
+  const items = list.map((r,i)=>{
+    const x = 2 + (r.sweet/100)*96;
+    const row = i%3;
+    const y = 18 + row*62;
+    return `<div class="sweet-item" data-id="${r.id}" style="left:${x}%;top:${y}px;--mc:${MEATS[r.meat].color}">
+      <div class="ball"></div><div class="lbl">${esc(r.title)}</div>
+    </div>`;
+  }).join("");
+  return `<h2 class="view-title">Prisme · Douceur</h2>
+  <p class="view-hint">De l'épice franche au fruit confit : où se situe votre tajine ? Survolez un point pour identifier la recette, cliquez pour l'ouvrir.</p>
+  <div class="spectrum">
+    <div class="spectrum-axis">${list.map(r=>`<div class="sweet-dot" data-id="${r.id}" style="left:${2+(r.sweet/100)*96}%;--mc:${MEATS[r.meat].color}"><span class="tip">${esc(r.title)}</span></div>`).join("")}</div>
+    <div class="sweet-labels">${items}</div>
+  </div>`;
+}
+
+function viewTime(list){
+  if(!list.length) return `<div class="empty">Aucune recette ne correspond.</div>`;
+  const sorted = [...list].sort((a,b)=>a.cook-b.cook);
+  const min = Math.min(...sorted.map(r=>r.cook)), max = Math.max(...sorted.map(r=>r.cook));
+  const span = Math.max(max-min,1);
+  return `<h2 class="view-title">Prisme · Temps</h2>
+  <p class="view-hint">La longueur de la mijote : du quart d'heure de préparation au grand brais de 5 h 30.</p>
+  <div class="timeline"><div class="tl-axis"></div>
+  ${sorted.map(r=>{
+    const w = 8 + ((r.cook-min)/span)*88;
+    return `<div class="tl-row" data-id="${r.id}">
+      <div class="tl-time" style="--mc:${MEATS[r.meat].color}">${clock(r.cook)}</div>
+      <div class="tl-bar" style="width:${w}%;--mc:${MEATS[r.meat].color};background:${MEATS[r.meat].color}"><span>${esc(r.title)} · prép. ${r.prep} min</span></div>
+    </div>`;
+  }).join("")}</div>`;
+}
+
+function viewIngredient(list){
+  const counts = {};
+  RECIPES.forEach(r=>r.tags.forEach(t=>counts[t]=(counts[t]||0)+1));
+  const tags = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b,"fr"));
+  return `<h2 class="view-title">Prisme · Ingrédient</h2>
+  <p class="view-hint"> Cliquez sur une saveur ou un produit pour ne garder que les tajines qui le mettent à l'honneur.${state.tag?` Filtre actif : <b>${esc(state.tag)}</b>.`:""}</p>
+  <div class="cloud">${tags.map(t=>`<button class="cloud-tag ${state.tag===t?"on":""}" data-tag="${esc(t)}">${esc(t)} <span class="n">${counts[t]}</span></button>`).join("")}</div>
+  ${state.tag?gridHTML(list):""}`;
+}
+
+const VIEWS = { all:viewAll, meat:viewMeat, sweet:viewSweet, time:viewTime, ingredient:viewIngredient };
+
+function render(){
+  const list = filtered();
+  view.innerHTML = VIEWS[state.prism](list);
+  updateCount();
+}
+
+/* ---------- Modale ---------- */
+function openRecipe(id){
+  const r = RECIPES.find(x=>x.id===id);
+  if(!r) return;
+  const c = MEATS[r.meat].color;
+  modal.style.setProperty("--accent",c);
+  modalInner.innerHTML = `
+    <span class="meat">${MEATS[r.meat].label} · Tajine</span>
+    <h2>${esc(r.title)}</h2>
+    <div class="facts">
+      <div class="fact">Préparation<b>${r.prep} min</b></div>
+      <div class="fact">Cuisson<b>${clock(r.cook)}</b></div>
+      <div class="fact">Pour<b>${r.servings} pers.</b></div>
+      <div class="fact">Douceur<b>${r.sweet}/100</b></div>
+    </div>
+    <h4>Ingrédients</h4>
+    <p class="ingredients">${esc(r.ingredients)}</p>
+    <h4>Préparation</h4>
+    <div class="steps">${r.steps.map(s=>`<p>${esc(s)}</p>`).join("")}</div>
+    ${r.variant?`<div class="variant"><b>${esc(r.variant.title)}</b>${esc(r.variant.text)}</div>`:""}
+  `;
+  overlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeModal(){
+  overlay.classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+/* ---------- Événements ---------- */
+document.addEventListener("click", e=>{
+  const card = e.target.closest(".card, .sweet-item, .sweet-dot, .tl-row");
+  if(card && card.dataset.id){ openRecipe(+card.dataset.id); return; }
+  const tag = e.target.closest(".cloud-tag");
+  if(tag){
+    state.tag = state.tag===tag.dataset.tag ? null : tag.dataset.tag;
+    render();
+  }
+});
+
+$("#prisms").addEventListener("click", e=>{
+  const btn = e.target.closest(".prism-btn");
+  if(!btn) return;
+  state.prism = btn.dataset.prism;
+  state.tag = null;
+  document.querySelectorAll(".prism-btn").forEach(b=>b.classList.toggle("active", b===btn));
+  render();
+});
+
+$("#search").addEventListener("input", e=>{ state.query = e.target.value.trim(); render(); });
+$("#closeBtn").addEventListener("click", closeModal);
+overlay.addEventListener("click", e=>{ if(e.target===overlay) closeModal(); });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
+
+render();
+</script>
+</body>
+</html>
